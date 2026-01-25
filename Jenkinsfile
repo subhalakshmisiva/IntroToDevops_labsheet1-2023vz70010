@@ -34,28 +34,11 @@ pipeline {
         
         stage('Package') {
             steps {
-                echo 'Creating simple package'
-                script {
-                    if (isUnix()) {
-                        sh '''
-                        mkdir -p dist
-                        tar -czf dist/calculator-1.0.0.tar.gz calculator.py test_calculator.py README.md
-                        ls -la dist/
-                        echo "Package created: calculator-1.0.0.tar.gz"
-                        '''
-                    } else {
-                        bat '''
-                        if not exist dist mkdir dist
-                        copy calculator.py dist\\
-                        copy test_calculator.py dist\\
-                        copy README.md dist\\
-                        dir dist
-                        echo "Files copied to dist folder successfully"
-                        '''
-                    }
-                }
-                echo 'Packaging completed'
-            }
+               sh '''
+            . venv/bin/activate
+            pip install wheel
+            python3 setup.py bdist_wheel
+        '''           }
         }
     }
     
