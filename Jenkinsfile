@@ -10,6 +10,24 @@ pipeline {
             }
         }
         
+        stage('Install Dependencies') {
+            steps {
+                echo 'Installing Python dependencies'
+                script {
+                    if (isUnix()) {
+                        sh '''
+                        python3 -m pip install --user pytest wheel setuptools
+                        '''
+                    } else {
+                        bat '''
+                        python -m pip install pytest wheel setuptools
+                        '''
+                    }
+                }
+                echo 'Dependencies installed successfully'
+            }
+        }
+        
         stage('Test') {
             steps {
                 echo 'Running unit tests'
@@ -30,13 +48,13 @@ pipeline {
                 script {
                     if (isUnix()) {
                         sh '''
-                        python3 -m pip install wheel
                         python3 setup.py bdist_wheel
+                        ls -la dist/
                         '''
                     } else {
                         bat '''
-                        python -m pip install wheel
                         python setup.py bdist_wheel
+                        dir dist
                         '''
                     }
                 }
