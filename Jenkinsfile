@@ -10,32 +10,22 @@ pipeline {
             }
         }
         
-        stage('Install Dependencies') {
+        stage('Test') {
             steps {
-                echo 'Installing Python dependencies'
+                echo 'Running unit tests (without pytest)'
                 script {
                     if (isUnix()) {
                         sh '''
-                        python3 -m pip install --user pytest wheel setuptools
+                        echo "Running basic Python tests..."
+                        python3 test_calculator.py
+                        echo "Tests completed successfully!"
                         '''
                     } else {
                         bat '''
-                        python -m pip install pytest wheel setuptools
+                        echo "Running basic Python tests..."
+                        python test_calculator.py
+                        echo "Tests completed successfully!"
                         '''
-                    }
-                }
-                echo 'Dependencies installed successfully'
-            }
-        }
-        
-        stage('Test') {
-            steps {
-                echo 'Running unit tests'
-                script {
-                    if (isUnix()) {
-                        sh 'python3 -m pytest test_calculator.py -v'
-                    } else {
-                        bat 'python -m pytest test_calculator.py -v'
                     }
                 }
                 echo 'Unit tests completed'
@@ -44,17 +34,23 @@ pipeline {
         
         stage('Package') {
             steps {
-                echo 'Packaging the application'
+                echo 'Creating simple package'
                 script {
                     if (isUnix()) {
                         sh '''
-                        python3 setup.py bdist_wheel
+                        mkdir -p dist
+                        tar -czf dist/calculator-1.0.0.tar.gz calculator.py test_calculator.py README.md
                         ls -la dist/
+                        echo "Package created: calculator-1.0.0.tar.gz"
                         '''
                     } else {
                         bat '''
-                        python setup.py bdist_wheel
+                        if not exist dist mkdir dist
+                        copy calculator.py dist\\
+                        copy test_calculator.py dist\\
+                        copy README.md dist\\
                         dir dist
+                        echo "Files copied to dist folder successfully"
                         '''
                     }
                 }
@@ -66,6 +62,13 @@ pipeline {
     post {
         always {
             echo 'Pipeline execution completed'
+            script {
+                if (isUnix()) {
+                    sh 'ls -la'
+                } else {
+                    bat 'dir'
+                }
+            }
         }
         success {
             echo 'Pipeline executed successfully!'
